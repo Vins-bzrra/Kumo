@@ -1,0 +1,1074 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kumo</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23141412'/%3E%3Cpath d='M10 22a5 5 0 0 1 .6-10A6.5 6.5 0 0 1 23 13.5 4.3 4.3 0 0 1 22.5 22z' fill='%23e0573a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f0f0d;--side:#0b0b0a;--surface:#161614;--raise:#1d1d1a;--hover:#22221e;
+  --line:#25251f;--line2:#33332c;
+  --text:#ecebe5;--soft:#b5b3aa;--muted:#7d7b72;--faint:#55544c;
+  --accent:#e0573a;--accent-soft:rgba(224,87,58,.13);
+  --ok:#8fb38a;--ok-soft:rgba(143,179,138,.13);--warn:#d9a55b;--warn-soft:rgba(217,165,91,.13);--bad:#e06a5a;--bad-soft:rgba(224,106,90,.13);
+  --serif:"Instrument Serif",Georgia,serif;--sans:Geist,system-ui,sans-serif;--mono:"Geist Mono",ui-monospace,monospace;
+  --r:8px;--top:56px;--sidew:216px
+}
+@media (prefers-color-scheme:light){:root{
+  --bg:#f5f3ee;--side:#efece5;--surface:#fbfaf7;--raise:#fff;--hover:#f0ede6;
+  --line:#e3dfd5;--line2:#d4cfc2;
+  --text:#1b1a17;--soft:#4a4842;--muted:#7a776d;--faint:#a5a196;
+  --accent:#c9452a;--accent-soft:rgba(201,69,42,.1);
+  --ok:#4f8a4a;--ok-soft:rgba(79,138,74,.1);--warn:#b07a26;--warn-soft:rgba(176,122,38,.1);--bad:#c0473a;--bad-soft:rgba(192,71,58,.1)
+}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+::selection{background:var(--accent);color:#fff}
+.mono{font-family:var(--mono);font-size:12px}
+.muted{color:var(--muted)}
+.label{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+svg.i{width:16px;height:16px;flex:none}
+
+/* ---------- moldura */
+header.top{position:fixed;inset:0 0 auto 0;height:var(--top);z-index:30;display:flex;align-items:center;background:var(--side);border-bottom:1px solid var(--line)}
+.brand{width:var(--sidew);flex:none;display:flex;align-items:center;gap:10px;padding:0 22px;height:100%}
+.brand .mark{width:22px;height:14px;background:var(--accent);clip-path:path('M5 14a5 5 0 0 1 .6-9.9A6.5 6.5 0 0 1 17.5 5 4.6 4.6 0 0 1 17 14z')}
+.pc .kind{position:absolute;left:6px;top:6px;padding:1px 7px;border-radius:4px;background:rgba(0,0,0,.6);color:#fff;font:500 10px var(--mono);text-transform:uppercase;letter-spacing:.06em}
+.season-h .tgrow{flex:1}
+.brand b{font:400 27px/1 var(--serif);letter-spacing:-.01em}
+.brand span{font:400 14px var(--serif);color:var(--muted)}
+.gsearch{position:relative;width:min(380px,40vw)}
+.gsearch svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.gsearch input{height:34px;padding-left:34px;background:var(--surface)}
+.gres{position:absolute;top:40px;left:0;right:0;background:var(--raise);border:1px solid var(--line2);border-radius:var(--r);box-shadow:0 16px 40px -12px rgba(0,0,0,.6);overflow:hidden;display:none}
+.gres.show{display:block}
+.gres a{display:flex;gap:10px;align-items:center;padding:7px 10px}
+.gres a:hover,.gres a.on{background:var(--hover)}
+.gres img{width:28px;height:40px;object-fit:cover;border-radius:3px}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:8px;padding:0 18px}
+.activity{display:none;align-items:center;gap:8px;height:30px;padding:0 11px;border-radius:15px;background:var(--accent-soft);color:var(--accent);font:500 12px var(--mono)}
+.activity.on{display:inline-flex}
+aside{position:fixed;top:var(--top);bottom:0;left:0;width:var(--sidew);background:var(--side);border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;z-index:20}
+nav a{display:flex;align-items:center;gap:12px;height:38px;padding:0 12px;border-radius:6px;color:var(--soft);font-weight:500;border-left:2px solid transparent}
+nav a svg{color:var(--muted)}
+nav a:hover{background:var(--surface);color:var(--text)}
+nav a.on{background:var(--raise);color:var(--text);border-left-color:var(--accent)}
+nav a.on svg{color:var(--accent)}
+.badge{margin-left:auto;min-width:20px;height:18px;padding:0 6px;border-radius:9px;background:var(--line2);color:var(--soft);font:500 11px/18px var(--mono);text-align:center}
+.badge.hot{background:var(--accent);color:#fff}
+.badge:empty{display:none}
+.side-foot{margin-top:auto;padding:10px 12px;color:var(--faint);font:400 11px/1.8 var(--mono)}
+.side-foot i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-right:7px}
+main{margin-left:var(--sidew);padding-top:var(--top);min-height:100vh}
+
+/* ---------- toolbar de página */
+.toolbar{position:sticky;top:var(--top);z-index:10;display:flex;align-items:center;gap:4px;min-height:58px;padding:0 20px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tb{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:64px;height:50px;padding:0 8px;border:0;background:none;border-radius:6px;color:var(--soft);cursor:pointer;font:500 11px var(--sans)}
+.tb:hover{background:var(--surface);color:var(--text)}
+.tb svg{width:18px;height:18px}
+.tb.on{color:var(--accent)}
+.tb:disabled{opacity:.4;pointer-events:none}
+.tsep{width:1px;height:30px;background:var(--line);margin:0 6px}
+.tgrow{flex:1}
+.content{padding:26px 28px 80px}
+.page-title{display:flex;align-items:baseline;gap:14px;margin:0 0 20px;flex-wrap:wrap}
+.page-title h1{font:400 38px/1 var(--serif);margin:0;letter-spacing:-.01em}
+
+/* ---------- controles */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 14px;border-radius:6px;border:1px solid var(--line2);background:var(--surface);color:var(--text);font:500 13px var(--sans);cursor:pointer;white-space:nowrap;transition:border-color .15s,background .15s}
+.btn:hover{border-color:var(--faint);background:var(--raise)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{background:none;border-color:transparent;color:var(--soft)}
+.btn.ghost:hover{background:var(--surface);color:var(--text)}
+.btn.sm{height:28px;padding:0 10px;font-size:12px}
+.btn:disabled{opacity:.45;pointer-events:none}
+.btn.danger,.ib.danger{background:var(--bad);border-color:var(--bad);color:#fff;width:auto;padding:0 10px;font:500 12px var(--sans)}
+.ib{width:30px;height:30px;display:inline-grid;place-items:center;border-radius:6px;border:0;background:none;color:var(--muted);cursor:pointer}
+.ib:hover{background:var(--hover);color:var(--text)}
+.ib.go:hover{color:var(--accent)}
+.ib svg{width:15px;height:15px}
+input,select,textarea{width:100%;background:var(--surface);color:var(--text);border:1px solid var(--line2);border-radius:6px;padding:7px 10px;font:14px var(--sans);outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+textarea{min-height:90px;resize:vertical}
+select{appearance:none;padding-right:28px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%237d7b72' stroke-width='1.5'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+select.inline{width:auto;height:32px;padding-top:0;padding-bottom:0}
+.switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer;user-select:none;color:var(--soft)}
+.switch input{display:none}
+.switch span{width:32px;height:18px;border-radius:9px;background:var(--line2);position:relative;transition:background .2s;flex:none}
+.switch span::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--text);transition:transform .2s}
+.switch input:checked+span{background:var(--accent)}
+.switch input:checked+span::after{transform:translateX(14px);background:#fff}
+.tag{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:4px;background:var(--raise);border:1px solid var(--line2);font:500 11px var(--sans);color:var(--soft);white-space:nowrap}
+.tag.ok{color:var(--ok);background:var(--ok-soft);border-color:transparent}
+.tag.warn{color:var(--warn);background:var(--warn-soft);border-color:transparent}
+.tag.bad{color:var(--bad);background:var(--bad-soft);border-color:transparent}
+.tag.accent{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+.tags{display:flex;gap:5px;flex-wrap:wrap}
+
+/* ---------- séries: pôsteres */
+.posters{display:grid;grid-template-columns:repeat(auto-fill,minmax(164px,1fr));gap:22px 18px}
+.pc{display:block;border-radius:var(--r);background:var(--surface);overflow:hidden;box-shadow:0 1px 0 var(--line);transition:transform .2s,box-shadow .2s;animation:fade .3s ease backwards}
+.pc:hover{transform:translateY(-3px);box-shadow:0 18px 30px -18px rgba(0,0,0,.7),0 0 0 1px var(--line2)}
+.pc .pi{position:relative;aspect-ratio:2/3;background:var(--raise)}
+.pc img{width:100%;height:100%;object-fit:cover;display:block}
+.pc.off img{filter:grayscale(1) opacity(.5)}
+.pc .corner{position:absolute;top:0;right:0;width:0;height:0;border-style:solid;border-width:0 26px 26px 0;border-color:transparent var(--accent) transparent transparent}
+.pc .corner.soon{border-right-color:var(--warn)}
+.pbar{position:relative;height:18px;background:var(--raise);overflow:hidden}
+.pbar i{position:absolute;inset:0 auto 0 0;background:var(--accent)}
+.pbar i.full{background:var(--ok)}
+.pbar i.off{background:var(--faint)}
+.pbar span{position:relative;display:block;text-align:center;font:500 11px/18px var(--mono);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+.pc .pt{padding:9px 10px 11px}
+.pc .pt b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc .pt small{display:block;color:var(--muted);font-size:12px;margin-top:1px}
+.bar{height:6px;border-radius:3px;background:var(--line2);overflow:hidden;min-width:70px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.bar i.full{background:var(--ok)}
+.bar i.off{background:var(--faint)}
+.bar i.run{background-image:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);background-size:60px 100%;background-repeat:no-repeat;animation:sweep 1.4s linear infinite}
+.bar i.fail{background:var(--bad)}
+@keyframes sweep{from{background-position:-60px 0}to{background-position:220px 0}}
+.empty{padding:90px 20px;text-align:center;color:var(--muted)}
+.empty h2{font:400 36px var(--serif);color:var(--text);margin:0 0 8px}
+
+/* ---------- tabelas */
+.tw{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:10px 12px;border-bottom:1px solid var(--line);background:var(--side);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--hover)}
+td.num,th.num{text-align:right;font-family:var(--mono);font-size:12px;white-space:nowrap}
+td.act{text-align:right;white-space:nowrap;width:1%}
+.cover-sm{width:30px;height:44px;object-fit:cover;border-radius:3px;display:block}
+.tlink{font-weight:500}
+.tlink:hover{color:var(--accent)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--faint)}
+.dot.accent{background:var(--accent)}
+
+/* ---------- série */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero .bg{position:absolute;inset:-40px;background-size:cover;background-position:center 25%;filter:blur(28px) saturate(1.1);opacity:.35}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 0%,var(--bg) 100%)}
+.hero .in{position:relative;z-index:1;display:flex;gap:30px;padding:30px 28px}
+.hero .poster{width:190px;flex:none;aspect-ratio:2/3;object-fit:cover;border-radius:var(--r);box-shadow:0 24px 44px -20px rgba(0,0,0,.85)}
+.hero h1{font:400 46px/1.02 var(--serif);margin:12px 0 8px;letter-spacing:-.01em}
+.hero .alt{color:var(--soft);font:italic 400 18px/1.35 var(--serif)}
+.facts{display:flex;gap:28px;flex-wrap:wrap;margin-top:20px}
+.facts div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.facts b{font:500 14px var(--sans);word-break:break-word}
+.season-h{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--side);border:1px solid var(--line);border-bottom:0;border-radius:var(--r) var(--r) 0 0}
+.season-h h3{margin:0;font:400 24px var(--serif)}
+.season-h+.tw{border-radius:0 0 var(--r) var(--r)}
+.epn{font:500 13px var(--mono);color:var(--soft);width:44px}
+.file{color:var(--muted);word-break:break-all;font:12px var(--mono)}
+tr.future td{color:var(--faint)}
+
+/* ---------- adicionar */
+.bigsearch{display:flex;gap:10px;margin-bottom:26px}
+.bigsearch input{height:46px;font-size:16px;padding-left:16px}
+.bigsearch .btn{height:46px;padding:0 22px}
+.hit{display:grid;grid-template-columns:110px 1fr auto;gap:22px;padding:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);margin-bottom:12px;animation:fade .3s ease backwards}
+.hit img{width:110px;aspect-ratio:2/3;object-fit:cover;border-radius:6px}
+.hit h3{margin:0;font:400 26px/1.1 var(--serif)}
+.hit h3 small{font:400 16px var(--sans);color:var(--muted);margin-left:6px}
+.hit .r{color:var(--muted);font-size:13px;margin:3px 0 10px}
+.hit p{color:var(--soft);margin:10px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:13px}
+
+/* ---------- fontes */
+.card{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);margin-bottom:18px}
+.card>h3{margin:0;padding:14px 18px;border-bottom:1px solid var(--line);font:400 22px var(--serif);display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.card>h3 small{font:400 13px var(--sans);color:var(--muted)}
+.card .body{padding:18px}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px 20px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field>span{font-size:13px;font-weight:500;color:var(--soft)}
+.field small{color:var(--muted);font-size:12px}
+.field.wide{grid-column:1/-1}
+.rank{display:flex;flex-direction:column;border:1px solid var(--line2);border-radius:6px;overflow:hidden;background:var(--bg)}
+.rank .row{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 12px;border-bottom:1px solid var(--line)}
+.rank .row b{font:400 11px var(--mono);color:var(--muted);width:16px}
+.rank .row span{flex:1;font-weight:500}
+.rank .add{display:flex}
+.rank .add input{border:0;border-radius:0;background:none;box-shadow:none}
+.rank .add button{border:0;border-left:1px solid var(--line);background:none;color:var(--muted);padding:0 12px;cursor:pointer;font:500 12px var(--sans)}
+.rank .add button:hover{color:var(--text)}
+
+/* ---------- fontes: seções com rótulo à esquerda e controle à direita */
+.settings{max-width:1180px}
+.sgrid{display:grid;grid-template-columns:180px minmax(0,1fr);gap:28px;align-items:start}
+.snav{position:sticky;top:calc(var(--top) + 76px);display:flex;flex-direction:column;gap:2px}
+.snav a{padding:7px 12px;border-radius:6px;color:var(--muted);font-size:13px;border-left:2px solid transparent}
+.snav a:hover{color:var(--text);background:var(--surface)}
+.snav a.on{color:var(--text);background:var(--surface);border-left-color:var(--accent)}
+.pcard{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);margin-bottom:18px;scroll-margin-top:calc(var(--top) + 76px)}
+.pcard>header{padding:16px 20px 14px;border-bottom:1px solid var(--line)}
+.pcard>header h3{margin:0;font:400 24px/1.1 var(--serif)}
+.pcard>header p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.frow{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:28px;padding:16px 20px;border-top:1px solid var(--line)}
+.pcard>header+.frow{border-top:0}
+.fl b{display:block;font-weight:500;font-size:14px}
+.fl small{display:block;color:var(--muted);font-size:12px;line-height:1.5;margin-top:3px}
+.fc{min-width:0;max-width:460px;display:flex;flex-direction:column;justify-content:center}
+.stack{display:flex;flex-direction:column;gap:10px}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:7px;padding:2px;background:var(--bg);width:max-content;max-width:100%;flex-wrap:wrap}
+.seg input{display:none}
+.seg span{display:block;padding:6px 14px;border-radius:5px;font-size:13px;color:var(--muted);cursor:pointer;user-select:none}
+.seg span:hover{color:var(--text)}
+.seg input:checked+span{background:var(--accent-soft);color:var(--accent);font-weight:500}
+.numin{display:flex;align-items:center;gap:10px}
+.numin input{width:110px}
+.numin span{color:var(--muted);font-size:13px}
+.rank .empty-row{padding:10px 12px;color:var(--muted);font-size:13px;border-bottom:1px solid var(--line)}
+.rank .sugg{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;border-top:1px solid var(--line)}
+.rank .sugg button{border:1px dashed var(--line2);background:none;color:var(--muted);border-radius:5px;padding:2px 8px;font:500 12px var(--sans);cursor:pointer}
+.rank .sugg button:hover{color:var(--text);border-color:var(--muted)}
+.tagbox{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:38px;padding:5px 8px;border:1px solid var(--line2);border-radius:6px;background:var(--bg);cursor:text}
+.tagbox:focus-within{border-color:var(--accent)}
+.tagbox input{flex:1;min-width:120px;border:0;background:none;box-shadow:none;padding:4px;height:auto}
+.chip{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 4px 0 9px;border-radius:5px;background:var(--surface2,var(--line));font-size:13px}
+.chip button{display:grid;place-items:center;width:18px;height:18px;border:0;background:none;color:var(--muted);cursor:pointer;border-radius:4px;padding:0}
+.chip button:hover{color:var(--text);background:var(--line2)}
+.chip button svg{width:12px;height:12px}
+.toolbar .dirty{margin-left:auto;align-self:center;color:var(--warn);font-size:12px}
+.tb.hot{color:var(--accent)}
+.tb:disabled{opacity:.4;cursor:default}
+.pv-in{display:grid;grid-template-columns:minmax(0,1fr) 110px 90px;gap:8px;padding:16px 20px}
+#pv{padding:0 20px 18px}
+.pv{border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:var(--bg)}
+.pv.ok{border-color:color-mix(in srgb,var(--ok) 35%,var(--line))}
+.pv.bad{border-color:color-mix(in srgb,var(--bad) 35%,var(--line))}
+.pv-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.pv dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 16px;margin:0 0 12px}
+.pv dt{font:400 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.pv dd{margin:2px 0 0;font-size:13px;word-break:break-word}
+.dialog .frow{grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:20px}
+@media (max-width:860px){
+  .sgrid{grid-template-columns:1fr}
+  .snav{position:static;flex-direction:row;overflow-x:auto}
+  .snav a{border-left:0;border-bottom:2px solid transparent;white-space:nowrap}
+  .snav a.on{border-bottom-color:var(--accent)}
+  .frow,.dialog .frow{grid-template-columns:1fr;gap:10px}
+  .pv-in{grid-template-columns:1fr 1fr}
+  .pv-in #pvTitle{grid-column:1/-1}
+}
+
+/* ---------- busca interativa */
+.dialog>header h2 small{display:block;font:400 14px var(--sans);color:var(--muted);margin-top:4px}
+.ibar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.isearch{display:flex;align-items:center;gap:8px;flex:1;min-width:220px;max-width:380px;border:1px solid var(--line2);border-radius:6px;padding:0 10px;background:var(--bg)}
+.isearch:focus-within{border-color:var(--accent)}
+.isearch svg{width:15px;height:15px;color:var(--muted);flex:none}
+.isearch input{border:0;background:none;box-shadow:none;padding:8px 0;flex:1;min-width:0}
+.ibar .cnt{font:500 11px var(--mono);color:var(--muted);margin-left:2px}
+.isum{color:var(--muted);font-size:12px;margin-bottom:10px}
+.itable th.sortable{cursor:pointer;user-select:none}
+.itable th.sortable:hover,.itable th.sortable.on{color:var(--text)}
+.itable th i{font-style:normal;margin-left:4px;color:var(--accent)}
+.itable td{padding:12px}
+.itable td.grp{font-weight:500;white-space:nowrap}
+.itable td.num small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.itable tr.best td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+.itable tr.rej{opacity:.55}
+.itable tr.rej:hover{opacity:.9}
+.itable .why{display:flex;align-items:center;gap:4px;margin-top:6px;color:var(--bad);font-size:12px}
+.itable .why svg{width:12px;height:12px}
+.score{display:inline-block;min-width:44px;padding:2px 8px;border-radius:5px;background:var(--line);text-align:center}
+tr.best .score{background:var(--accent-soft);color:var(--accent)}
+.tag.soft{color:var(--muted);border-style:dashed}
+
+/* ---------- modal */
+.modal{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px;background:rgba(0,0,0,.6);backdrop-filter:blur(3px);overflow:auto;animation:fadeo .15s ease}
+.dialog{width:min(640px,100%);background:var(--bg);border:1px solid var(--line2);border-radius:10px;box-shadow:0 30px 80px -20px rgba(0,0,0,.8);animation:pop .2s ease}
+.dialog.wide{width:min(1180px,100%)}
+.dialog>header{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.dialog>header h2{margin:0;font:400 26px/1.1 var(--serif);flex:1;min-width:0}
+.dialog .mb{padding:20px}
+.dialog>footer{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid var(--line)}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}}
+@keyframes fadeo{from{opacity:0}}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}}
+
+.rtitle{font-weight:500;word-break:break-word;line-height:1.4}
+.rtitle a:hover{color:var(--accent)}
+.why{color:var(--bad);font-size:12px;margin-top:4px}
+tr.rej td{opacity:.5}
+tr.best td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+.err-box{padding:14px 16px;border-radius:var(--r);background:var(--bad-soft);color:var(--bad);margin-bottom:16px}
+
+#toast{position:fixed;bottom:22px;right:22px;z-index:80;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+#toast div{padding:11px 16px;border-radius:7px;background:var(--raise);border:1px solid var(--line2);border-left:3px solid var(--ok);font-weight:500;max-width:420px;box-shadow:0 12px 30px -10px rgba(0,0,0,.6);animation:pop .2s ease}
+#toast div.err{border-left-color:var(--bad)}
+.sk{background:var(--surface);border-radius:var(--r);animation:pulse 1.3s ease infinite}
+@keyframes pulse{50%{opacity:.5}}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:rot .7s linear infinite;display:inline-block}
+@keyframes rot{to{transform:rotate(360deg)}}
+
+@media (max-width:900px){
+  :root{--sidew:0px}
+  .brand{width:auto;padding:0 14px}.brand span{display:none}
+  .gsearch{width:auto;flex:1;margin-right:12px}
+  aside{top:auto;bottom:0;left:0;right:0;width:auto;height:58px;flex-direction:row;padding:0;border-right:0;border-top:1px solid var(--line)}
+  nav{display:flex;width:100%}nav a{flex:1;flex-direction:column;justify-content:center;gap:2px;height:58px;font-size:11px;border-left:0;border-top:2px solid transparent;border-radius:0;padding:0}
+  nav a.on{border-top-color:var(--accent)}.badge,.side-foot,.top-right{display:none}
+  main{padding-bottom:58px}
+  .content{padding:18px 16px 60px}.toolbar{padding:0 8px}.tb{min-width:54px}.toolbar select.inline{max-width:42%}
+  .hero .in{flex-direction:column;padding:20px 16px}.hero .poster{width:130px}.hero h1{font-size:34px}
+  .hit{grid-template-columns:80px 1fr}.hit img{width:80px}.hit>:last-child{grid-column:1/-1}
+  .hide-sm{display:none}
+  .posters{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}
+  .tw{overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#/"><i class="mark"></i><b>Kumo</b><span>雲</span></a>
+  <div class="gsearch"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/></svg>
+    <input id="gq" placeholder="Buscar na biblioteca" autocomplete="off"><div class="gres" id="gres"></div></div>
+  <div class="top-right"><button class="btn sm" id="mag-top"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 4v7a6 6 0 0 0 12 0V4M6 8h4M14 8h4"/></svg>Colar magnet</button>
+    <a class="activity" id="activity" href="#/queue"><span class="spin"></span><span id="act-n"></span></a></div>
+</header>
+<aside>
+  <nav>
+    <a href="#/" data-r=""><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8"/></svg>Biblioteca<span class="badge" id="n-lib"></span></a>
+    <a href="#/add" data-r="add"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 5v14M5 12h14"/></svg>Adicionar</a>
+    <a href="#/queue" data-r="queue"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>Atividade<span class="badge hot" id="n-q"></span></a>
+    <a href="#/wanted" data-r="wanted"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Faltando<span class="badge" id="n-w"></span></a>
+    <a href="#/settings" data-r="settings"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Perfil</a>
+  </nav>
+  <div class="side-foot" id="side-foot"><i></i>prowlarr · torbox</div>
+</aside>
+<main id="app"></main>
+<div id="toast"></div>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const app = $('#app');
+let timer = null;
+const svg = p => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const I = {
+  search: svg('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/>'),
+  user: svg('<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>'),
+  folder: svg('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
+  sync: svg('<path d="M20 12a8 8 0 0 1-14 5.3M4 12A8 8 0 0 1 18 6.7M20 4v4h-4M4 20v-4h4"/>'),
+  trash: svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'),
+  down: svg('<path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/>'),
+  undo: svg('<path d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"/>'),
+  up: svg('<path d="m6 15 6-6 6 6"/>'),
+  x: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
+  edit: svg('<path d="M4 20h4L19 9l-4-4L4 16z"/>'),
+  grid: svg('<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>'),
+  list: svg('<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>'),
+  plus: svg('<path d="M12 5v14M5 12h14"/>'),
+  play: svg('<path d="M7 5v14l11-7z"/>'),
+  pause: svg('<path d="M8 5v14M16 5v14"/>'),
+  save: svg('<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>'),
+  magnet: svg('<path d="M6 4v7a6 6 0 0 0 12 0V4M6 8h4M14 8h4"/>'),
+  ear: svg('<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/>'),
+};
+
+// Caminho relativo: funciona também atrás de um proxy em subpasta.
+async function api(path, opts = {}) {
+  let r;
+  try {
+    r = await fetch('api' + path, {...opts, headers: opts.body ? {'Content-Type': 'application/json'} : {}, body: opts.body ? JSON.stringify(opts.body) : undefined});
+  } catch { throw new Error('Sem conexão com o Kumo'); }
+  if (r.status === 204 || r.status === 202) return null;
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(data.error || `HTTP ${r.status}`), {data});
+  return data;
+}
+function toast(msg, err) {
+  const d = document.createElement('div'); d.textContent = msg; if (err) d.className = 'err';
+  $('#toast').append(d); setTimeout(() => d.remove(), err ? 8000 : 3500);
+}
+async function run(btn, fn) {
+  const old = btn.innerHTML; btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span>' + (btn.classList.contains('tb') ? `<span>${esc(btn.textContent.trim())}</span>` : '');
+  try { await fn(); } catch (e) { toast(e.message, true); } finally { if (btn.isConnected) { btn.disabled = false; btn.innerHTML = old; } }
+}
+const store = {get: (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }};
+const list = s => (s || '').split(/[\n,]/).map(x => x.trim()).filter(Boolean);
+const FUTURE = 32503680000;
+const date = t => !t ? '—' : t >= FUTURE ? 'sem data' : new Date(t * 1000).toLocaleDateString('pt-BR', {day: '2-digit', month: 'short', year: 'numeric'});
+const when = t => { if (!t || t >= FUTURE) return ''; const h = (t * 1000 - Date.now()) / 36e5, a = Math.abs(h);
+  const s = a < 1 ? Math.max(1, Math.round(a * 60)) + ' min' : a < 36 ? Math.round(a) + ' h' : Math.round(a / 24) + ' dias'; return h > 0 ? 'em ' + s : 'há ' + s; };
+const pad = n => String(n).padStart(2, '0');
+const sxe = k => `S${pad(k.s)}E${pad(k.e)}`;
+const keysLabel = (ks, movie) => { if (movie || !ks || !ks.length) return movie ? 'Filme' : 'tudo'; if (ks.length === 1) return sxe(ks[0]);
+  const seasons = [...new Set(ks.map(k => k.s))]; return seasons.length === 1 ? `S${pad(seasons[0])} · ${ks.length} eps` : `${seasons.length} temporadas · ${ks.length} eps`; };
+const KIND = {movie: 'Filme', series: 'Série'};
+const STATUS = {continuing: ['Em exibição', 'accent'], ended: ['Finalizada', 'ok']};
+const status = it => it.kind === 'series' && STATUS[it.status] ? `<span class="tag ${STATUS[it.status][1]}">${STATUS[it.status][0]}</span>` : '';
+const JOB = {submitted: ['Enviando', 'warn'], torbox: ['Na TorBox', 'accent'], downloading: ['Baixando', 'accent'], done: ['Importado', 'ok'], failed: ['Falhou', 'bad']};
+const bytes = n => !n ? '—' : n >= 2 ** 30 ? (n / 2 ** 30).toFixed(2) + ' GiB' : n >= 2 ** 20 ? (n / 2 ** 20).toFixed(0) + ' MiB' : (n / 1024).toFixed(0) + ' KiB';
+const LN = {'pt-BR': 'PT-BR', pt: 'PT', en: 'EN', es: 'ES', ja: 'JA', fr: 'FR', de: 'DE', it: 'IT', orig: 'original', und: '?'};
+const ln = c => LN[c] || String(c).toUpperCase();
+// Selos de idioma: verde = lido do arquivo (ffprobe) ou visto como .srt no torrent; amarelo = deduzido do nome.
+function langTags(l, empty = true) {
+  if (!l) return empty ? '<span class="tag soft">idioma desconhecido</span>' : '';
+  const sure = f => f === 'ffprobe' || f === 'arquivos', src = f => ({ffprobe: 'lido do arquivo pelo ffprobe', arquivos: 'arquivo de legenda no torrent', torz: 'informado pelo StremThru Torz (não confirmado pelo Kumo)', nome: 'deduzido do nome do release (heurística)'}[f] || '');
+  const one = (label, codes, from, isAudio) => {
+    if (!codes || !codes.length) return '';
+    const pt = codes.some(c => c === 'pt' || c.startsWith('pt-'));
+    const cls = !pt ? '' : (isAudio ? from === 'ffprobe' : sure(from)) ? 'ok' : 'warn';
+    // Português primeiro; com muitos idiomas (legendas da Amazon), o resto vira "+N" e a lista toda vai no title.
+    const isPT = c => c === 'pt' || c.startsWith('pt-');
+    const sorted = [...codes.filter(isPT), ...codes.filter(c => !isPT(c))];
+    const keep = Math.max(3, codes.filter(isPT).length);
+    const shown = sorted.length > keep + 1 ? [...sorted.slice(0, keep).map(ln), `+${sorted.length - keep}`] : sorted.map(ln);
+    const tip = src(from) + (shown.length < sorted.length ? ' — ' + sorted.map(ln).join(', ') : '');
+    return `<span class="tag ${cls}" title="${esc(tip)}">${label} ${esc(shown.join(' · '))}${pt && cls === 'warn' ? ' ?' : ''}</span>`;
+  };
+  const out = one('Áudio', l.audio, l.audioFrom, true) + one('Legenda', l.subs, l.subsFrom, false);
+  return out || (empty ? '<span class="tag soft">idioma desconhecido</span>' : '');
+}
+
+function modal(html, cls = '') {
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="dialog ${cls}">${html}</div>`;
+  const key = e => e.key === 'Escape' && close();
+  const close = () => { m.remove(); removeEventListener('keydown', key); };
+  m.onclick = e => { if (e.target === m || e.target.closest('[data-close]')) close(); };
+  addEventListener('keydown', key);
+  document.body.append(m); m.close = close; return m;
+}
+
+/* ---------- roteamento e contadores */
+function route() {
+  clearInterval(timer);
+  $$('.modal').forEach(m => m.close());
+  const [, page = '', id] = location.hash.split('?')[0].split('/');
+  $$('nav a').forEach(a => a.classList.toggle('on', a.dataset.r === (page === 'item' ? '' : page)));
+  const views = {'': library, add, item: () => item(id), queue, wanted, settings};
+  (views[page] || library)().catch(e => app.innerHTML = `<div class="content"><div class="empty"><h2>Algo deu errado</h2><p>${esc(e.message)}</p></div></div>`);
+  scrollTo(0, 0);
+}
+addEventListener('hashchange', route);
+let itemsCache = [];
+const missingOf = it => Math.max(0, it.stats.aired - it.stats.downloaded - it.stats.grabbed);
+async function counts() {
+  try {
+    const [s, q] = await Promise.all([api('/items'), api('/queue?active=1')]);
+    itemsCache = s;
+    $('#n-lib').textContent = s.length || '';
+    $('#n-w').textContent = s.filter(x => x.monitored).reduce((a, x) => a + missingOf(x), 0) || '';
+    $('#n-q').textContent = q.length || '';
+    $('#activity').classList.toggle('on', q.length > 0);
+    $('#act-n').textContent = q.length + (q.length === 1 ? ' download' : ' downloads');
+  } catch {}
+}
+setInterval(() => document.hidden || counts(), 8000);
+let CLIENT = 'TorBox'; // ou qBittorrent (KUMO_DOWNLOADER)
+const qbit = () => CLIENT === 'qBittorrent';
+api('/status').then(st => {
+  CLIENT = st.client || CLIENT;
+  JOB.torbox[0] = 'No ' + CLIENT;
+  $('#side-foot').innerHTML = `${st.prowlarr ? '<i style="background:var(--ok)"></i>prowlarr<br>' : ''}<i style="background:${st.ffprobe ? 'var(--ok)' : 'var(--bad)'}"></i>ffprobe<br>${st.dmm ? `<i style="background:${st.dmmTorrents ? 'var(--ok)' : 'var(--warn)'}"></i>dmm ${st.dmmPending ? `(importando, faltam ${st.dmmPending})` : st.dmmTorrents.toLocaleString('pt-BR')}<br>` : ''}<i></i>${esc(st.metadata.toLowerCase())} · ${esc(CLIENT.toLowerCase())}`;
+}).catch(() => {});
+$('#mag-top').onclick = () => magnetDialog();
+
+// Busca global: filtra a biblioteca e pula para o item, ou oferece adicionar.
+(() => {
+  const q = $('#gq'), box = $('#gres'); let sel = 0;
+  const draw = () => {
+    const t = q.value.trim().toLowerCase();
+    const hits = t ? itemsCache.filter(s => [s.title, ...(s.names || []), ...(s.aliases || [])].join(' ').toLowerCase().includes(t)).slice(0, 8) : [];
+    box.innerHTML = hits.map(s => `<a href="#/item/${s.id}"><img src="${esc(s.poster)}" alt=""><span>${esc(s.title)} <span class="muted">${s.year || ''}</span></span></a>`).join('')
+      + (t ? `<a href="#/add?q=${encodeURIComponent(q.value.trim())}"><span class="muted">${I.plus}</span><span>Adicionar “${esc(q.value.trim())}”</span></a>` : '');
+    $$('a', box).forEach((a, i) => a.classList.toggle('on', i === sel));
+    box.classList.toggle('show', !!t);
+  };
+  const reset = () => { q.value = ''; sel = 0; draw(); q.blur(); };
+  q.oninput = () => { sel = 0; draw(); };
+  q.onkeydown = e => {
+    const n = $$('a', box).length;
+    if (e.key === 'ArrowDown') { sel = Math.min(sel + 1, n - 1); draw(); e.preventDefault(); }
+    if (e.key === 'ArrowUp') { sel = Math.max(sel - 1, 0); draw(); e.preventDefault(); }
+    if (e.key === 'Enter') { const a = $$('a', box)[sel]; if (a) { location.hash = a.getAttribute('href'); reset(); } }
+    if (e.key === 'Escape') reset();
+  };
+  box.onmousedown = e => { const a = e.target.closest('a'); if (a) { e.preventDefault(); location.hash = a.getAttribute('href'); reset(); } };
+  q.onblur = () => box.classList.remove('show');
+  q.onfocus = () => q.value && draw();
+})();
+
+/* ---------- biblioteca */
+async function library() {
+  const view = store.get('view', 'posters'), sort = store.get('sort', 'title'), filter = store.get('filter', 'all');
+  app.innerHTML = `<div class="toolbar">
+      <button class="tb" id="searchall">${I.search}<span>Buscar faltando</span></button>
+      <a class="tb" href="#/add">${I.plus}<span>Adicionar</span></a>
+      <button class="tb" id="mag">${I.magnet}<span>Magnet</span></button>
+      <span class="tgrow"></span>
+      <select class="inline" id="filter">${[['all', 'Tudo'], ['movie', 'Filmes'], ['series', 'Séries'], ['monitored', 'Monitorados'], ['off', 'Não monitorados'], ['missing', 'Com faltas'], ['done', 'Completos']]
+        .map(([k, l]) => `<option value="${k}" ${filter === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      <select class="inline" id="sort">${[['title', 'Título'], ['added', 'Mais recentes'], ['year', 'Ano'], ['missing', 'Mais faltas']]
+        .map(([k, l]) => `<option value="${k}" ${sort === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      <span class="tsep hide-sm"></span>
+      <button class="tb ${view === 'posters' ? 'on' : ''}" data-view="posters">${I.grid}<span>Pôsteres</span></button>
+      <button class="tb ${view === 'table' ? 'on' : ''}" data-view="table">${I.list}<span>Tabela</span></button>
+    </div><div class="content" id="lib"><div class="posters">${'<div class="sk" style="aspect-ratio:2/3.4"></div>'.repeat(8)}</div></div>`;
+  $('#searchall').onclick = e => run(e.currentTarget, async () => { await api('/search', {method: 'POST'}); toast('Buscando o que falta em tudo o que está monitorado'); });
+  $('#mag').onclick = () => magnetDialog();
+  $('#filter').onchange = e => { store.set('filter', e.target.value); library(); };
+  $('#sort').onchange = e => { store.set('sort', e.target.value); library(); };
+  $$('[data-view]').forEach(b => b.onclick = () => { store.set('view', b.dataset.view); library(); });
+
+  const all = await api('/items'); itemsCache = all;
+  if (!all.length) {
+    $('#lib').innerHTML = `<div class="empty"><h2>Biblioteca vazia</h2><p>Adicione um filme ou uma série, ou cole um link magnet.</p><br><a class="btn primary" href="#/add">${I.plus} Adicionar</a></div>`;
+    return;
+  }
+  const miss = s => Math.max(0, s.stats.aired - s.stats.downloaded);
+  const shown = all.filter(s => ({all: true, movie: s.kind === 'movie', series: s.kind === 'series', monitored: s.monitored, off: !s.monitored,
+    missing: miss(s) > 0, done: s.stats.aired > 0 && miss(s) === 0}[filter] ?? true));
+  const cmp = {title: (a, b) => a.title.localeCompare(b.title), added: (a, b) => Date.parse(b.added) - Date.parse(a.added), missing: (a, b) => miss(b) - miss(a), year: (a, b) => (b.year || 0) - (a.year || 0)};
+  shown.sort(cmp[sort] || cmp.title);
+  if (!shown.length) { $('#lib').innerHTML = '<div class="empty"><p>Nada com esse filtro.</p></div>'; return; }
+
+  const pct = s => s.stats.aired ? Math.min(100, 100 * s.stats.downloaded / s.stats.aired) : 0;
+  const barCls = s => pct(s) >= 100 ? 'full' : !s.monitored ? 'off' : '';
+  const dim = s => !s.monitored && pct(s) < 100;
+  const count = s => s.kind === 'movie' ? (s.stats.downloaded ? 'No disco' : s.stats.grabbed ? 'Baixando' : s.stats.aired ? 'Faltando' : 'Não lançado') : `${s.stats.downloaded} / ${s.stats.aired || s.stats.total || '?'}`;
+  const sub = s => s.stats.grabbed ? `${s.stats.grabbed > 1 ? s.stats.grabbed + ' baixando' : 'Baixando'}` : !s.monitored ? 'Não monitorado' : s.stats.nextAirAt && s.stats.nextAirAt < FUTURE ? `Próximo ${when(s.stats.nextAirAt)}` : `${KIND[s.kind]}${s.year ? ' · ' + s.year : ''}`;
+  if (view === 'table') {
+    $('#lib').innerHTML = `<div class="tw"><table><thead><tr><th></th><th></th><th>Título</th><th>Tipo</th><th class="hide-sm">Ano</th><th class="hide-sm">Status</th><th>No disco</th></tr></thead><tbody>
+      ${shown.map(s => `<tr><td style="width:1%"><span class="dot ${s.monitored ? 'accent' : ''}" title="${s.monitored ? 'Monitorado' : 'Não monitorado'}"></span></td>
+        <td style="width:1%"><img class="cover-sm" loading="lazy" src="${esc(s.poster)}" alt=""></td>
+        <td><a class="tlink" href="#/item/${s.id}">${esc(s.title)}</a><div class="file">${esc(s.folder)}</div></td>
+        <td class="muted">${KIND[s.kind]}</td><td class="hide-sm mono">${s.year || '—'}</td><td class="hide-sm">${status(s)}</td>
+        <td style="width:190px"><div style="display:flex;align-items:center;gap:10px"><div class="bar" style="flex:1"><i class="${barCls(s)}" style="width:${pct(s)}%"></i></div><span class="mono">${count(s)}</span></div></td></tr>`).join('')}</tbody></table></div>`;
+    return;
+  }
+  $('#lib').innerHTML = `<div class="posters">${shown.map((s, i) => `<a class="pc ${dim(s) ? 'off' : ''}" href="#/item/${s.id}" style="animation-delay:${Math.min(i, 20) * 20}ms" title="${esc(s.title)}">
+      <div class="pi"><img loading="lazy" src="${esc(s.poster)}" alt=""><span class="kind">${KIND[s.kind]}</span>${s.kind === 'series' && s.status === 'continuing' ? '<i class="corner" title="Em exibição"></i>' : ''}</div>
+      <div class="pbar"><i class="${barCls(s)}" style="width:${pct(s)}%"></i><span>${count(s)}</span></div>
+      <div class="pt"><b>${esc(s.title)}</b><small>${esc(sub(s))}</small></div></a>`).join('')}</div>`;
+}
+
+/* ---------- adicionar */
+async function add() {
+  const initial = decodeURIComponent(location.hash.split('?q=')[1] || '');
+  const kind = store.get('addKind', '');
+  app.innerHTML = `<div class="content" style="max-width:1100px"><div class="page-title"><h1>Adicionar</h1><span class="muted">Filme ou série. A busca usa o IMDb id, que identifica o título nos indexadores.</span></div>
+    <div class="bigsearch"><input id="q" placeholder="Nome do filme ou da série" autocomplete="off" value="${esc(initial)}"><button class="btn primary" id="go">${I.search} Buscar</button></div>
+    <div style="margin:-12px 0 22px">${seg('kind', kind, [['', 'Tudo'], ['movie', 'Filmes'], ['series', 'Séries']])}</div>
+    <div id="res"><p class="muted">Dica: também dá para colar um link magnet direto em <b>Colar magnet</b>, no topo.</p></div></div>`;
+  let results = [];
+  const go = async () => {
+    const q = $('#q').value.trim(); if (!q) return;
+    const k = ($('[name=kind]:checked') || {}).value || ''; store.set('addKind', k);
+    $('#res').innerHTML = '<div class="sk" style="height:180px;margin-bottom:12px"></div>'.repeat(3);
+    try { results = await api(`/meta/search?q=${encodeURIComponent(q)}&kind=${k}`); }
+    catch (e) { $('#res').innerHTML = `<div class="err-box"><b>Falha ao buscar os metadados.</b><br>${esc(e.message)}</div>`; return; }
+    const have = Object.fromEntries(itemsCache.map(s => [s.imdbId, s.id]));
+    $('#res').innerHTML = results.map((m, i) => `<div class="hit" style="animation-delay:${i * 30}ms"><img src="${esc(m.poster)}" alt="" onerror="this.style.visibility='hidden'">
+      <div style="min-width:0"><h3>${esc(m.name)}${m.year ? `<small>(${m.year})</small>` : ''}</h3>
+        <div class="r">${(m.names || []).map(esc).join(' · ')}</div>
+        <div class="tags"><span class="tag accent">${KIND[m.kind]}</span>${status(m)}${(m.genres || []).slice(0, 4).map(g => `<span class="tag">${esc(g)}</span>`).join('')}
+          ${m.id.startsWith('tt') ? `<span class="tag soft">${esc(m.id)}</span>` : ''}</div>
+        ${m.description ? `<p>${esc(m.description)}</p>` : ''}</div>
+      <div>${have[m.id] ? `<a class="btn" href="#/item/${have[m.id]}">Na biblioteca</a>` : `<button class="btn primary" data-i="${i}">${I.plus} Adicionar</button>`}</div></div>`).join('')
+      || '<p class="muted">Nada encontrado.</p>';
+    $$('#res [data-i]').forEach(b => b.onclick = () => addDialog(results[+b.dataset.i]));
+  };
+  $('#go').onclick = e => run(e.currentTarget, go);
+  $('#q').onkeydown = e => { if (e.key === 'Enter') $('#go').click(); };
+  $$('[name=kind]').forEach(r => r.onchange = () => $('#q').value.trim() && $('#go').click());
+  $('#q').focus();
+  await counts();
+  if (initial) $('#go').click();
+}
+async function addDialog(m) {
+  const movie = m.kind === 'movie';
+  const LANG = {dub: 'Dublado', dubOrSub: 'Dublado ou legendado', any: 'Qualquer'};
+  const def = await api('/profile').catch(() => ({}));
+  const d = modal(`<header><h2>${esc(m.name)}${m.year ? ` <span class="muted" style="font-size:18px">(${m.year})</span>` : ''}</h2><button class="ib" data-close>${I.x}</button></header>
+    <div class="mb" style="display:grid;grid-template-columns:110px 1fr;gap:20px">
+      <img src="${esc(m.poster)}" style="width:110px;border-radius:6px;aspect-ratio:2/3;object-fit:cover" alt="">
+      <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+        <label class="field"><span>Pasta</span><input id="a-folder" placeholder="${esc(m.name)}${m.year ? ` (${m.year})` : ''} [imdbid-…]"><small>Dentro da biblioteca de ${movie ? 'filmes' : 'séries'}. Vazio = padrão do Jellyfin com o IMDb id.</small></label>
+        <label class="field"><span>Idioma</span><select id="a-lang">
+          <option value="">Padrão (${esc(LANG[def.language] || '—')})</option>
+          ${Object.entries(LANG).map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select>
+          <small>${movie ? 'Muda só este filme.' : 'Muda só esta série. Com <b>Dublado</b> em série em exibição, cada episódio novo só é baixado depois que o ffprobe confirma o áudio em português.'}</small></label>
+        <label class="switch"><input type="checkbox" id="a-mon" checked><span></span>${movie ? 'Monitorar o filme' : 'Monitorar episódios novos'}</label>
+        <label class="switch"><input type="checkbox" id="a-search"><span></span>${movie ? 'Buscar agora' : 'Buscar agora os episódios que já saíram'}</label>
+        <small class="muted">Sem a busca imediata, nada é baixado agora. Itens monitorados entram na busca automática (a cada hora).</small>
+      </div></div>
+    <footer><button class="btn ghost" data-close>Cancelar</button><button class="btn primary" id="a-go">${I.plus} Adicionar ${movie ? 'filme' : 'série'}</button></footer>`);
+  $('#a-go', d).onclick = e => run(e.currentTarget, async () => {
+    try {
+      const s = await api('/items', {method: 'POST', body: {kind: m.kind, id: m.id, folder: $('#a-folder', d).value.trim(), monitored: $('#a-mon', d).checked, search: $('#a-search', d).checked, language: $('#a-lang', d).value}});
+      d.close(); toast(movie ? 'Filme adicionado' : 'Série adicionada'); counts(); location.hash = '#/item/' + s.id;
+    } catch (err) { if (err.data && err.data.id) { d.close(); location.hash = '#/item/' + err.data.id; } else throw err; }
+  });
+}
+
+/* ---------- magnet */
+async function magnetDialog(preselect = 0) {
+  if (!itemsCache.length) await counts();
+  const opts = itemsCache.slice().sort((a, b) => a.title.localeCompare(b.title))
+    .map(s => `<option value="${s.id}" ${s.id === preselect ? 'selected' : ''}>${esc(s.title)}${s.year ? ` (${s.year})` : ''} · ${KIND[s.kind]}</option>`).join('');
+  const d = modal(`<header><h2>Colar magnet<small>O link vai direto para o ${CLIENT}; quando terminar, o Kumo baixa e importa para a biblioteca.</small></h2><button class="ib" data-close>${I.x}</button></header>
+    <div class="mb" style="display:flex;flex-direction:column;gap:16px">
+      <label class="field"><span>Link magnet</span><textarea id="m-link" placeholder="magnet:?xt=urn:btih:…" style="font:12px var(--mono);min-height:110px"></textarea></label>
+      <label class="field"><span>Título</span><select id="m-item"><option value="0">Identificar pelo nome do magnet</option>${opts}</select>
+        <small>O título precisa estar na biblioteca; se não estiver, adicione antes em Adicionar. Em séries, os episódios saem dos nomes dos arquivos.</small></label>
+      <div id="m-prev"></div>
+    </div>
+    <footer><button class="btn ghost" data-close>Cancelar</button><button class="btn primary" id="m-go">${I.down} Enviar para o ${CLIENT}</button></footer>`);
+  const prev = () => {
+    const v = $('#m-link', d).value.trim(), m = /[?&]dn=([^&]+)/.exec(v);
+    $('#m-prev', d).innerHTML = m ? `<div class="pv"><span class="label">Nome</span><div class="mono" style="margin-top:4px;word-break:break-all">${esc(decodeURIComponent(m[1].replace(/\+/g, ' ')))}</div></div>` : '';
+  };
+  $('#m-link', d).oninput = prev;
+  $('#m-go', d).onclick = e => run(e.currentTarget, async () => {
+    const r = await api('/magnet', {method: 'POST', body: {magnet: $('#m-link', d).value.trim(), itemId: +$('#m-item', d).value}});
+    d.close(); toast(`Enviado para o ${CLIENT}: ${r.item.title}`); counts(); location.hash = '#/queue';
+  });
+  $('#m-link', d).focus();
+}
+
+/* ---------- perfil */
+function rankList(name, items, ph, suggest = []) {
+  const rest = suggest.filter(x => !items.some(i => i.toLowerCase() === x.toLowerCase()));
+  return `<div class="rank" data-rank="${name}" data-ph="${esc(ph)}" data-suggest="${esc(suggest.join('|'))}">${items.map((g, i) => `<div class="row"><b>${i + 1}</b><span>${esc(g)}</span>
+      ${i ? `<button type="button" class="ib" data-up="${i}" title="Subir">${I.up}</button>` : ''}<button type="button" class="ib" data-rm="${i}" title="Remover">${I.x}</button></div>`).join('')
+    || '<div class="empty-row">Nenhuma. Qualquer uma serve.</div>'}
+    <div class="add"><input placeholder="${esc(ph)}"><button type="button">Adicionar</button></div>
+    ${rest.length ? `<div class="sugg">${rest.map(x => `<button type="button" data-add="${esc(x)}">+ ${esc(x)}</button>`).join('')}</div>` : ''}</div>`;
+}
+function tagBox(name, items, ph) {
+  return `<div class="tagbox" data-tags="${name}">${items.map(t => `<span class="chip" data-v="${esc(t)}">${esc(t)}<button type="button" title="Remover">${I.x}</button></span>`).join('')}<input placeholder="${esc(ph)}"></div>`;
+}
+function seg(name, cur, opts) {
+  return `<div class="seg">${opts.map(([v, l]) => `<label><input type="radio" name="${name}" value="${v}" ${(cur || '') === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>`;
+}
+function bindRanks(root, onChange = () => {}) {
+  $$('[data-rank]', root).forEach(box => {
+    const name = box.dataset.rank, items = () => $$('.row span', box).map(n => n.textContent);
+    const redraw = a => { const d = document.createElement('div'); d.innerHTML = rankList(name, a, box.dataset.ph, box.dataset.suggest ? box.dataset.suggest.split('|') : []); box.replaceWith(d.firstChild); bindRanks(root, onChange); onChange(); };
+    $$('[data-rm]', box).forEach(b => b.onclick = () => { const a = items(); a.splice(+b.dataset.rm, 1); redraw(a); });
+    $$('[data-up]', box).forEach(b => b.onclick = () => { const a = items(), i = +b.dataset.up; [a[i - 1], a[i]] = [a[i], a[i - 1]]; redraw(a); });
+    $$('[data-add]', box).forEach(b => b.onclick = () => redraw([...items(), b.dataset.add]));
+    const inp = $('.add input', box), push = () => { const v = inp.value.trim(); if (v && !items().some(x => x.toLowerCase() === v.toLowerCase())) redraw([...items(), v]); };
+    $('.add button', box).onclick = push; inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); push(); } };
+  });
+  $$('[data-tags]', root).forEach(box => {
+    if (box.bound) return; box.bound = true;
+    const inp = $('input', box);
+    const add = v => { v = v.trim(); if (!v || $$('.chip', box).some(c => c.dataset.v.toLowerCase() === v.toLowerCase())) return;
+      const c = document.createElement('span'); c.className = 'chip'; c.dataset.v = v; c.innerHTML = `${esc(v)}<button type="button" title="Remover">${I.x}</button>`; box.insertBefore(c, inp); onChange(); };
+    box.onclick = e => { const b = e.target.closest('.chip button'); if (b) { b.parentNode.remove(); onChange(); } else inp.focus(); };
+    inp.onkeydown = e => {
+      if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); add(inp.value); inp.value = ''; }
+      if (e.key === 'Backspace' && !inp.value) { const l = $$('.chip', box).pop(); if (l) { l.remove(); onChange(); } }
+    };
+    inp.onblur = () => { add(inp.value); inp.value = ''; };
+  });
+}
+const frow = (label, help, control) => `<div class="frow"><div class="fl"><b>${label}</b>${help ? `<small>${help}</small>` : ''}</div><div class="fc">${control}</div></div>`;
+const num = (name, v, attrs = '', unit = '') => `<div class="numin"><input name="${name}" type="number" ${attrs} value="${v ?? 0}">${unit ? `<span>${unit}</span>` : ''}</div>`;
+const sw = (name, on, label) => `<label class="switch"><input type="checkbox" name="${name}" ${on ? 'checked' : ''}><span></span>${label}</label>`;
+const PROFILE_SECTIONS = [['behavior', 'Comportamento'], ['lang', 'Idioma'], ['quality', 'Qualidade'], ['limits', 'Tamanho e seeders'], ['terms', 'Termos']];
+function profileCards(p) {
+  return `
+  <section class="pcard" id="pf-behavior"><header><h3>Comportamento</h3><p>Quando e como o Kumo baixa sozinho.</p></header>
+    ${frow('Modo', 'Automático baixa o melhor release assim que ele aparece. Manual só baixa o que você escolher na busca interativa.',
+      seg('mode', p.mode, [['auto', 'Automático'], ['manual', 'Manual']]))}
+    ${qbit() ? `<input type="checkbox" name="cachedOnly" hidden ${p.cachedOnly ? 'checked' : ''}>` : frow('Só o que está em cache', 'Releases no cache da TorBox baixam na hora e valem +250 pontos. Ligado, o resto é recusado.', sw('cachedOnly', p.cachedOnly, 'Só releases em cache na TorBox'))}
+  </section>
+  <section class="pcard" id="pf-lang"><header><h3>Idioma</h3><p><b style="color:var(--ok)">Verde</b> = lido do arquivo pelo ffprobe (confiável). <b style="color:var(--warn)">Amarelo</b> = deduzido do nome: DUAL, DUBLADO, LEGENDADO (heurística).</p></header>
+    ${frow('Exigir português', 'Dublado aceita só áudio em português. Dublado ou legendado também aceita legenda em português.',
+      seg('language', p.language, [['dub', 'Dublado'], ['dubOrSub', 'Dublado ou legendado'], ['any', 'Qualquer']]))}
+    ${frow('Preferir dublado', 'Entre os aceitos, áudio em português vale +400 pontos; sem isso, +200.', sw('preferDub', p.preferDub, 'Dublado na frente do legendado'))}
+    ${qbit() ? `<input type="checkbox" name="probeBefore" hidden ${p.probeBefore ? 'checked' : ''}>` : frow('Conferir antes de baixar', 'Abre o release em cache na TorBox e lê as faixas com o ffprobe (só o cabeçalho, poucos MB): na busca automática (até 3 por busca) e ao clicar em Baixar. Fora do cache vale o nome (provável). Em série em exibição com <b>Dublado</b>, a conferência é sempre feita e sem confirmação o episódio espera.', sw('probeBefore', p.probeBefore, 'Conferir com o ffprobe antes de baixar'))}
+    ${frow('Só idioma confirmado', 'Recusa o que só foi deduzido pelo nome. Mais seguro, mas acha menos coisa.', sw('confirmedOnly', p.confirmedOnly, 'Exigir confirmação pelo ffprobe'))}
+    ${frow('Depois de baixar', 'O arquivo baixado sempre é lido pelo ffprobe. Recusar apaga, bloqueia o release e a busca procura outro.',
+      seg('verifyAfter', p.verifyAfter, [['strict', 'Recusar sem português'], ['warn', 'Só avisar'], ['off', 'Não conferir']]))}
+  </section>
+  <section class="pcard" id="pf-quality"><header><h3>Qualidade</h3><p>Resolução é filtro; codec e origem só dão pontos.</p></header>
+    ${frow('Resoluções aceitas', 'Em ordem de preferência. Sem nenhuma, aceita qualquer uma.', rankList('resolutions', p.resolutions || [], 'Ex.: 1080p', ['2160p', '1080p', '720p', '480p']))}
+    ${frow('Codec preferido', '+50 pontos.', seg('codec', p.codec, [['', 'Tanto faz'], ['hevc', 'HEVC'], ['avc', 'AVC'], ['av1', 'AV1']]))}
+    ${frow('Origem preferida', '+40 pontos.', seg('source', p.source, [['', 'Tanto faz'], ['web', 'WEB'], ['bluray', 'Blu-ray'], ['remux', 'Remux']]))}
+    ${frow('Gravações de cinema', 'CAM, TS e telecine são recusados, a não ser que você libere.', sw('allowCam', p.allowCam, 'Aceitar CAM/TS'))}
+    ${frow('Packs da temporada', '+60 pontos para o pack completo, em vez de episódio por episódio.', sw('preferPack', p.preferPack, 'Preferir packs'))}
+  </section>
+  <section class="pcard" id="pf-limits"><header><h3>Tamanho e seeders</h3><p>Limites por arquivo: um pack de 10 episódios com 20 GiB conta 2 GiB por episódio.</p></header>
+    ${frow('Tamanho mínimo', '0 = sem limite.', num('minSizeMB', p.minSizeMB, 'min="0" step="50"', 'MiB / arquivo'))}
+    ${frow('Tamanho máximo', 'Evita remux enormes. 0 = sem limite.', num('maxSizeGB', p.maxSizeGB, 'min="0" step="0.5"', 'GiB / arquivo'))}
+    ${frow('Mínimo de seeders', qbit() ? 'Releases com menos seeders são recusados.' : 'Não vale para o que já está no cache da TorBox.', num('minSeeders', p.minSeeders, 'min="0"'))}
+  </section>
+  <section class="pcard" id="pf-terms"><header><h3>Termos</h3><p>Procurados no nome do release, sem diferenciar maiúsculas.</p></header>
+    ${frow('Obrigatórios', 'O release precisa ter todos.', tagBox('require', p.require || [], 'Ex.: WEB-DL'))}
+    ${frow('Preferidos', '+25 pontos para cada um que aparecer.', tagBox('prefer', p.prefer || [], 'Ex.: LACTATO'))}
+    ${frow('Proibidos', 'Recusa se aparecer qualquer um.', tagBox('exclude', p.exclude || [], 'Ex.: 3D'))}
+  </section>`;
+}
+function readProfile(el) {
+  const v = n => $(`[name=${n}]`, el), r = n => ($(`[name=${n}]:checked`, el) || {}).value || '';
+  const g = n => $$(`[data-rank=${n}] .row span`, el).map(x => x.textContent), t = n => $$(`[data-tags=${n}] .chip`, el).map(x => x.dataset.v);
+  return {mode: r('mode') || 'auto', cachedOnly: v('cachedOnly').checked, language: r('language') || 'dubOrSub', preferDub: v('preferDub').checked,
+    probeBefore: v('probeBefore').checked, confirmedOnly: v('confirmedOnly').checked, verifyAfter: r('verifyAfter') || 'strict',
+    resolutions: g('resolutions'), codec: r('codec'), source: r('source'), allowCam: v('allowCam').checked, preferPack: v('preferPack').checked,
+    minSizeMB: +v('minSizeMB').value, maxSizeGB: +v('maxSizeGB').value, minSeeders: +v('minSeeders').value,
+    require: t('require'), prefer: t('prefer'), exclude: t('exclude')};
+}
+const PREVIEW_SAMPLE = 'Coyote.vs.Acme.2026.2160p.UHD.BluRay.REMUX.DV.HDR.HEVC.DTS-HD.MA.5.1-RFX.DUAL-LACTATO.mkv';
+async function settings() {
+  const [p, st] = await Promise.all([api('/profile'), api('/status')]);
+  app.innerHTML = `<div class="toolbar"><button class="tb" id="save">${I.save}<span>Salvar</span></button><button class="tb" id="undo" disabled>${I.x}<span>Descartar</span></button>
+      <span class="dirty" id="dirty" hidden>Alterações não salvas</span></div>
+    <div class="content settings">
+      <div class="page-title"><h1>Perfil</h1><span class="muted">Perfil padrão. Cada filme ou série pode ter o próprio em Editar.</span></div>
+      <div class="sgrid">
+        <nav class="snav">${PROFILE_SECTIONS.map(([id, l]) => `<a href="#pf-${id}" data-s="${id}">${l}</a>`).join('')}<a href="#pf-preview" data-s="preview">Prévia</a><a href="#pf-status" data-s="status">Serviços</a></nav>
+        <div>
+          <div id="pf">${profileCards(p)}</div>
+          <section class="pcard" id="pf-preview"><header><h3>Prévia</h3><p>Cole o nome de um release para ver como este perfil o avalia, antes de salvar. Aqui o idioma vem só do nome.</p></header>
+            <div class="pv-in"><input id="pvTitle" value="${esc(PREVIEW_SAMPLE)}" placeholder="Nome do release">
+              <input id="pvSize" type="number" step="0.1" value="53.4" title="Tamanho em GiB"><input id="pvSeeders" type="number" value="12" title="Seeders"></div>
+            <div style="padding:0 20px 12px${qbit() ? ';display:none' : ''}"><label class="switch"><input type="checkbox" id="pvCached" ${qbit() ? '' : 'checked'}><span></span>No cache da TorBox</label></div>
+            <div id="pv"></div></section>
+          <section class="pcard" id="pf-status"><header><h3>Serviços</h3><p>Configurados por variáveis de ambiente no container.</p></header>
+            ${frow('Prowlarr', 'Opcional: KUMO_PROWLARR_URL e KUMO_PROWLARR_KEY. Fonte extra, ao vivo, além das hashlists do DMM; útil com trackers em que você tem conta.', `<span class="tag ${st.prowlarr ? 'ok' : ''}">${st.prowlarr ? 'Configurado' : 'Desligado'}</span>`)}
+            ${frow('Hashlists do DMM', 'KUMO_DMM. Listas públicas importadas do GitHub e pesquisadas localmente, sem chamar o servidor do DMM.', `<span class="tag ${st.dmm ? 'ok' : ''}">${!st.dmm ? 'Desligado' : st.dmmPending ? `Importando (faltam ${st.dmmPending} listas)` : `${st.dmmTorrents.toLocaleString('pt-BR')} torrents · ${st.dmmLists} listas`}</span>`)}
+            ${frow('ffprobe', 'Lê as faixas de áudio e legenda dos arquivos.', `<span class="tag ${st.ffprobe ? 'ok' : 'bad'}">${st.ffprobe ? 'Instalado' : 'Não encontrado'}</span>`)}
+            ${frow('Metadados', 'KUMO_METADATA=cinemeta (padrão) ou tmdb com KUMO_TMDB_KEY.', `<span class="tag">${esc(st.metadata)}</span>`)}
+            ${frow('Bibliotecas', '', `<div class="mono">Séries: ${esc(st.series)}<br>Filmes: ${esc(st.movies)}</div>`)}
+          </section>
+        </div>
+      </div>
+    </div>`;
+  const pf = $('#pf');
+  let saved = JSON.stringify(readProfile(pf)), t;
+  const preview = async () => {
+    const c = await api('/profile/test', {method: 'POST', body: {title: $('#pvTitle').value, sizeGB: +$('#pvSize').value, seeders: +$('#pvSeeders').value, cached: $('#pvCached').checked, profile: readProfile(pf)}});
+    const pr = c.parsed, ok = !c.rejected;
+    const eps = pr.complete ? 'série completa' : (pr.seasons || []).length ? `T${pr.seasons.join(',')}` + ((pr.episodes || []).length ? ` · ep ${pr.episodes.join(', ')}` : ' · pack') : 'filme';
+    $('#pv').innerHTML = `<div class="pv ${ok ? 'ok' : 'bad'}"><div class="pv-head"><span class="tag ${ok ? 'ok' : 'bad'}">${ok ? 'Aceito' : 'Recusado'}</span>
+        ${ok ? `<b>${c.score} pontos</b>` : `<b>${esc(c.rejected)}</b>`}</div>
+      <dl>${[['Título', pr.title], ['Ano', pr.year || ''], ['Episódios', eps], ['Resolução', pr.resolution], ['Codec', pr.codec], ['Origem', pr.source], ['HDR', (pr.hdr || []).join(' ')], ['Grupo', pr.group]]
+        .map(([k, v]) => `<div><dt>${k}</dt><dd>${v === '' || v == null ? '<span class="muted">—</span>' : esc(String(v))}</dd></div>`).join('')}</dl>
+      <div class="tags" style="margin-bottom:8px">${langTags(c.langs)}</div>
+      ${(c.reasons || []).length ? `<div class="tags">${c.reasons.map(x => `<span class="tag accent">${esc(x)}</span>`).join('')}</div>` : ''}</div>`;
+  };
+  const changed = () => {
+    const d = JSON.stringify(readProfile(pf)) !== saved;
+    $('#dirty').hidden = !d; $('#undo').disabled = !d; $('#save').classList.toggle('hot', d);
+    clearTimeout(t); t = setTimeout(preview, 250);
+  };
+  const bind = () => { bindRanks(pf, changed); pf.oninput = changed; pf.onchange = changed; };
+  bind();
+  ['#pvTitle', '#pvSize', '#pvSeeders', '#pvCached'].forEach(s => $(s).oninput = $(s).onchange = () => { clearTimeout(t); t = setTimeout(preview, 250); });
+  preview();
+  $('#save').onclick = e => run(e.currentTarget, async () => {
+    await api('/profile', {method: 'PUT', body: readProfile(pf)}); saved = JSON.stringify(readProfile(pf)); changed(); toast('Perfil salvo');
+  });
+  $('#undo').onclick = () => { pf.innerHTML = profileCards(JSON.parse(saved)); bind(); changed(); };
+  const links = $$('.snav a');
+  links.forEach(a => a.onclick = e => { e.preventDefault(); $('#pf-' + a.dataset.s).scrollIntoView({behavior: 'smooth', block: 'start'}); setTimeout(() => links.forEach(x => x.classList.toggle('on', x === a)), 600); });
+  const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) links.forEach(a => a.classList.toggle('on', 'pf-' + a.dataset.s === en.target.id)); }), {rootMargin: '-20% 0px -70% 0px'});
+  $$('.pcard').forEach(x => io.observe(x));
+}
+
+/* ---------- filme ou série */
+async function item(id) {
+  const {item: s, episodes, profile, defaultProfile} = await api('/items/' + id);
+  const movie = s.kind === 'movie', now = Date.now() / 1000;
+  const aired = episodes.filter(e => e.airAt <= now), have = episodes.filter(e => e.status === 'downloaded').length;
+  const missing = aired.filter(e => e.status === 'missing').length;
+  const next = episodes.find(e => e.airAt > now && e.airAt < FUTURE);
+  const seasons = [...new Set(episodes.map(e => e.season))].sort((a, b) => b - a);
+  app.innerHTML = `<div class="toolbar">
+      <button class="tb" id="auto">${I.search}<span>${movie ? 'Buscar' : 'Buscar faltando'}</span></button>
+      <button class="tb" id="inter">${I.user}<span>Busca interativa</span></button>
+      <button class="tb" id="mag">${I.magnet}<span>Magnet</span></button>
+      <span class="tsep"></span>
+      <button class="tb" id="files">${I.folder}<span>Arquivos</span></button>
+      <button class="tb" id="refresh">${I.sync}<span>Metadados</span></button>
+      <button class="tb" id="mon">${s.monitored ? I.pause : I.play}<span>${s.monitored ? 'Pausar' : 'Monitorar'}</span></button>
+      <span class="tgrow"></span>
+      <button class="tb" id="edit">${I.edit}<span>Editar</span></button>
+      <button class="tb" id="del">${I.trash}<span>Excluir</span></button></div>
+    <section class="hero"><div class="bg" style="background-image:url('${esc(s.background || s.poster)}')"></div><div class="in">
+      <img class="poster" src="${esc(s.poster)}" alt="">
+      <div style="min-width:0;align-self:flex-end">
+        <div class="tags"><span class="tag accent">${KIND[s.kind]}</span>${status(s)}<span class="tag ${s.monitored ? 'accent' : ''}">${s.monitored ? 'Monitorado' : 'Não monitorado'}</span>
+          <span class="tag">${profile.mode === 'auto' ? 'Automático' : 'Manual'}${defaultProfile ? '' : ' · perfil próprio'}</span>
+          <span class="tag">${{dub: 'Exige dublado', dubOrSub: 'Dublado ou legendado', any: 'Qualquer idioma'}[profile.language] || ''}</span></div>
+        <h1>${esc(s.title)}${s.year ? ` <span class="muted" style="font-size:28px">${s.year}</span>` : ''}</h1>
+        ${(s.names || []).length ? `<div class="alt">${esc(s.names.slice(0, 2).join(' · '))}</div>` : ''}
+        ${s.overview ? `<p class="muted" style="max-width:760px;margin:10px 0 0">${esc(s.overview)}</p>` : ''}
+        <div class="facts">
+          ${movie ? `<div><span class="label">Status</span><b>${have ? 'No disco' : episodes[0] && episodes[0].status === 'grabbed' ? 'Baixando' : aired.length ? 'Faltando' : 'Não lançado'}</b></div>
+            ${episodes[0] && episodes[0].airAt ? `<div><span class="label">Estreia</span><b class="mono">${date(episodes[0].airAt)}</b></div>` : ''}`
+          : `<div><span class="label">No disco</span><b class="mono">${have} / ${aired.length}</b></div>
+            <div><span class="label">Faltando</span><b class="mono" style="color:${missing ? 'var(--bad)' : 'inherit'}">${missing}</b></div>
+            <div><span class="label">Temporadas</span><b class="mono">${seasons.length}</b></div>
+            ${next ? `<div><span class="label">Próximo</span><b>${sxe({s: next.season, e: next.number})}, ${when(next.airAt)}</b></div>` : ''}`}
+          <div><span class="label">Pasta</span><b class="mono">${esc(s.folder)}</b></div>
+          <div><span class="label">IMDb</span><b><a class="mono tlink" href="https://www.imdb.com/title/${esc(s.imdbId)}/" target="_blank" rel="noreferrer">${esc(s.imdbId)}</a></b></div>
+        </div></div></div></section>
+    <div class="content" id="eps"></div>`;
+
+  const epRow = e => {
+    const fut = e.airAt > now;
+    const st = fut ? `<span class="tag">${e.airAt >= FUTURE ? 'Sem data' : 'Sai ' + when(e.airAt)}</span>` : e.status === 'downloaded' ? '<span class="tag ok">No disco</span>' : e.status === 'grabbed' ? '<span class="tag accent">Baixando</span>' : '<span class="tag bad">Faltando</span>';
+    return `<tr class="${fut ? 'future' : ''}"><td class="epn">${movie ? '' : pad(e.number)}</td><td>${esc(e.title || '')}${e.file ? `<div class="file">${esc(e.file.split('/').pop())}</div>` : ''}</td>
+      <td class="mono hide-sm">${e.airAt ? date(e.airAt) : '—'}</td><td>${st}</td><td class="hide-sm"><div class="tags">${e.status === 'downloaded' ? langTags(e.langs, false) : ''}</div></td>
+      <td class="act">${!fut ? `<button class="ib go" data-find="${e.season}:${e.number}" title="Busca interativa">${I.user}</button>` : ''}${e.status !== 'missing' ? `<button class="ib" data-miss="${e.season}:${e.number}" title="Marcar como faltando">${I.undo}</button>` : ''}</td></tr>`;
+  };
+  const head = '<thead><tr><th>#</th><th>Título</th><th class="hide-sm">Exibição</th><th>Status</th><th class="hide-sm">Idiomas</th><th></th></tr></thead>';
+  $('#eps').innerHTML = movie ? `<div class="tw"><table>${head}<tbody>${episodes.map(epRow).join('')}</tbody></table></div>`
+    : seasons.map(n => { const se = episodes.filter(e => e.season === n), a = se.filter(e => e.airAt <= now), h = se.filter(e => e.status === 'downloaded').length;
+      return `<div class="season-h" style="margin-top:18px"><h3>Temporada ${n}</h3><span class="tag ${a.length && h >= a.length ? 'ok' : a.some(e => e.status === 'missing') ? 'bad' : ''}">${h} / ${a.length}</span>
+        <span class="tgrow"></span><button class="btn sm ghost" data-season="${n}">${I.user} Buscar temporada</button></div>
+        <div class="tw"><table>${head}<tbody>${se.slice().reverse().map(epRow).join('')}</tbody></table></div>`; }).join('')
+      || '<div class="empty"><p>Os metadados ainda não informam episódios desta série.</p></div>';
+
+  $$('[data-find]').forEach(b => b.onclick = () => { const [se, ep] = b.dataset.find.split(':').map(Number); interactive(s, movie ? 0 : se, movie ? 0 : ep); });
+  $$('[data-season]').forEach(b => b.onclick = () => interactive(s, +b.dataset.season, 0));
+  $$('[data-miss]').forEach(b => b.onclick = () => run(b, async () => { const [se, ep] = b.dataset.miss.split(':'); await api(`/items/${id}/episodes/${se}/${ep}/missing`, {method: 'POST'}); route(); }));
+  $('#inter').onclick = () => interactive(s, 0, 0);
+  $('#mag').onclick = () => magnetDialog(s.id);
+  $('#auto').onclick = e => {
+    if (profile.mode === 'manual') { toast('Modo manual: escolha o release na busca interativa'); return interactive(s, 0, 0); }
+    run(e.currentTarget, async () => {
+      const r = await api(`/items/${id}/autosearch`, {method: 'POST'});
+      toast(r.grabbed ? `${r.grabbed} release(s) enviados para o ${CLIENT}` : 'Nenhum release novo que passe pelo perfil');
+      counts(); route();
+    });
+  };
+  $('#files').onclick = () => filesDialog(s);
+  $('#refresh').onclick = e => run(e.currentTarget, async () => { await api(`/items/${id}/refresh`, {method: 'POST'}); toast('Metadados atualizados'); route(); });
+  $('#mon').onclick = e => run(e.currentTarget, async () => { await api('/items/' + id, {method: 'PUT', body: {monitored: !s.monitored}}); toast(s.monitored ? 'Pausado' : 'Monitorado'); counts(); route(); });
+  $('#edit').onclick = () => editDialog(s, profile, defaultProfile);
+  $('#del').onclick = () => {
+    const d = modal(`<header><h2>Excluir ${esc(s.title)}</h2><button class="ib" data-close>${I.x}</button></header>
+      <div class="mb">O item sai do Kumo. <b>Os arquivos no disco ficam</b> em <span class="mono">${esc(s.folder)}</span>. Para apagá-los, use <b>Arquivos</b>.</div>
+      <footer><button class="btn ghost" data-close>Cancelar</button><button class="btn primary" id="d-go">${I.trash} Excluir</button></footer>`);
+    $('#d-go', d).onclick = e => run(e.currentTarget, async () => { await api('/items/' + id, {method: 'DELETE'}); d.close(); toast('Removido da biblioteca'); counts(); location.hash = '#/'; });
+  };
+}
+
+// Clique duplo para confirmar: o primeiro arma o botão, o segundo executa.
+function armed(b, label, fn) {
+  b.onclick = () => {
+    if (!b.dataset.armed) {
+      b.dataset.armed = 1; const old = b.innerHTML; b.innerHTML = label; b.classList.add('danger');
+      setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.innerHTML = old; b.classList.remove('danger'); } }, 3500);
+      return;
+    }
+    run(b, fn);
+  };
+}
+
+async function filesDialog(s) {
+  const d = modal(`<header><h2>Arquivos<small class="mono">${esc(s.folder)}</small></h2><button class="ib" data-close>${I.x}</button></header>
+    <div id="fl" class="mb muted">Lendo a pasta…</div>
+    <footer style="justify-content:space-between">
+      <button class="btn ghost" id="f-all">${I.trash} Apagar tudo</button>
+      <span style="display:flex;gap:8px"><button class="btn ghost" id="f-scan">${I.sync} Reler pasta</button><button class="btn primary" data-close>Fechar</button></span></footer>`, 'wide');
+  const close = d.close; d.close = () => { close(); route(); };
+  const isVideo = n => /\.(mkv|mp4|avi|m4v|webm|ts|m2ts)$/i.test(n);
+  const load = async () => {
+    const files = await api(`/items/${s.id}/files`);
+    const total = files.reduce((t, f) => t + f.size, 0);
+    $('#fl', d).className = '';
+    $('#fl', d).innerHTML = files.length ? `<div class="tw" style="border:0;border-radius:0"><table><thead><tr><th>Arquivo</th><th>${s.kind === 'movie' ? '' : 'Episódio'}</th><th>Idiomas</th><th style="text-align:right">Tamanho</th><th></th></tr></thead><tbody>
+      ${files.map((f, i) => `<tr><td class="file" style="white-space:normal;word-break:break-all">${esc(f.name)}</td>
+        <td class="mono">${s.kind === 'movie' ? '' : f.episodes && f.episodes.length ? f.episodes.map(sxe).join(', ') : '<span class="muted">—</span>'}</td>
+        <td><div class="tags" id="fl-l${i}">${isVideo(f.name) ? langTags(f.langs, false) || '<span class="muted">—</span>' : ''}</div></td>
+        <td class="mono" style="text-align:right;white-space:nowrap">${bytes(f.size)}</td>
+        <td class="act">${isVideo(f.name) ? `<button class="ib" data-probe="${i}" title="Ler as faixas com o ffprobe">${I.ear}</button>` : ''}<button class="ib" data-fi="${i}" title="Apagar do disco">${I.trash}</button></td></tr>`).join('')}
+      <tr><td colspan="3" class="muted">${files.length} arquivo(s)</td><td class="mono" style="text-align:right;white-space:nowrap">${bytes(total)}</td><td></td></tr></tbody></table></div>`
+      : '<div class="mb muted" style="text-align:center;padding:36px">A pasta está vazia ou não existe.</div>';
+    $$('[data-fi]', d).forEach(b => armed(b, 'Apagar?', async () => {
+      await api(`/items/${s.id}/files?path=${encodeURIComponent(files[+b.dataset.fi].path)}`, {method: 'DELETE'});
+      toast('Arquivo apagado'); await load();
+    }));
+    $$('[data-probe]', d).forEach(b => b.onclick = () => run(b, async () => {
+      const info = await api(`/items/${s.id}/files/probe?path=${encodeURIComponent(files[+b.dataset.probe].path)}`, {method: 'POST'});
+      const codes = t => [...new Set(t.map(x => x.lang))];
+      $('#fl-l' + b.dataset.probe, d).innerHTML = langTags({audio: codes(info.audio), subs: codes(info.subs), audioFrom: 'ffprobe', subsFrom: 'ffprobe'})
+        + `<span class="tag soft" title="${esc(info.audio.map(a => `${ln(a.lang)} ${a.codec}${a.title ? ' — ' + a.title : ''}`).join('\n'))}">${esc(info.video)}</span>`;
+    }));
+    $('#f-all', d).disabled = !files.length;
+  };
+  armed($('#f-all', d), `${I.trash} Apagar a pasta inteira?`, async () => {
+    await api(`/items/${s.id}/files`, {method: 'DELETE'}); toast('Pasta apagada'); await load();
+  });
+  $('#f-scan', d).onclick = e => run(e.currentTarget, async () => {
+    const r = await api(`/items/${s.id}/rescan`, {method: 'POST'}); toast(`${r.found} arquivo(s) reconhecidos no disco`); await load();
+  });
+  try { await load(); } catch (e) { $('#fl', d).textContent = e.message; }
+}
+
+function editDialog(s, profile, defaultProfile) {
+  const d = modal(`<header><h2>Editar · ${esc(s.title)}</h2><button class="ib" data-close>${I.x}</button></header>
+    <div class="mb" id="cfg">
+      <div class="card"><h3>${KIND[s.kind]}</h3><div class="body fields">
+        <label class="field wide"><span>Pasta</span><input name="folder" value="${esc(s.folder)}"><small>Dentro da biblioteca de ${s.kind === 'movie' ? 'filmes' : 'séries'}.</small></label>
+        <label class="field" style="justify-content:center"><label class="switch"><input type="checkbox" name="monitored" ${s.monitored ? 'checked' : ''}><span></span>Monitorado</label></label></div></div>
+      <div class="card"><h3>Nomes <small>Usados nas buscas por texto e para reconhecer releases.</small></h3><div class="body fields">
+        <label class="field wide"><span>Nomes extras</span><textarea name="aliases" placeholder="Um por linha: o título em português, por exemplo">${esc((s.aliases || []).join('\n'))}</textarea></label>
+        <div class="field wide"><span>Dos metadados</span><div class="tags">${[s.title, ...(s.names || [])].map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div></div></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:26px 0 12px"><span class="label">Perfil ${defaultProfile ? '· usando o padrão' : '· próprio'}</span>
+        ${defaultProfile ? '' : '<button class="btn ghost sm" id="reset">Voltar ao padrão</button>'}</div>
+      <div id="pf">${profileCards(profile)}</div></div>
+    <footer><button class="btn ghost" data-close>Cancelar</button><button class="btn primary" id="save">${I.save} Salvar</button></footer>`, 'wide');
+  bindRanks($('#pf', d));
+  const f = n => $(`#cfg [name=${n}]`, d), initial = JSON.stringify(readProfile($('#pf', d)));
+  $('#save', d).onclick = e => run(e.currentTarget, async () => {
+    const body = {folder: f('folder').value, aliases: list(f('aliases').value), monitored: f('monitored').checked};
+    const p = readProfile($('#pf', d));
+    if (!defaultProfile || JSON.stringify(p) !== initial) body.profile = p; // mexeu no perfil: o item ganha perfil próprio
+    await api('/items/' + s.id, {method: 'PUT', body}); d.close(); toast('Salvo'); route();
+  });
+  if ($('#reset', d)) $('#reset', d).onclick = e => run(e.currentTarget, async () => { await api('/items/' + s.id, {method: 'PUT', body: {clearProfile: true}}); d.close(); route(); });
+}
+
+// Busca interativa: tudo o que o Prowlarr devolveu, inclusive o recusado e o motivo.
+async function interactive(s, season, ep) {
+  const movie = s.kind === 'movie';
+  const what = movie ? '' : season && ep ? ` · ${sxe({s: season, e: ep})}` : season ? ` · temporada ${season}` : ' · tudo';
+  const d = modal(`<header><h2>Busca interativa <small>${esc(s.title)}${what}</small></h2><button class="ib" data-close>${I.x}</button></header>
+    <div class="mb" id="ir"><p class="muted">Procurando no Prowlarr pelo IMDb id e pelos nomes. Pode levar uns 30 segundos…</p>${'<div class="sk" style="height:56px;margin-bottom:6px"></div>'.repeat(6)}</div>`, 'wide');
+  let cands;
+  try { cands = await api(`/items/${s.id}/releases` + (season ? `?season=${season}` + (ep ? `&episode=${ep}` : '') : '')); }
+  catch (e) { if (d.isConnected) $('#ir', d).innerHTML = `<div class="err-box"><b>Falha ao buscar.</b><br>${esc(e.message)}</div>`; return; }
+  if (!d.isConnected) return;
+  const ok = cands.filter(c => !c.rejected), best = ok[0];
+  const ress = [...new Set(cands.map(c => c.parsed.resolution).filter(Boolean))].sort((x, y) => parseInt(y) - parseInt(x));
+  const st = {rej: false, q: '', res: '', pt: false, sort: 'score', dir: -1};
+  const key = {score: c => c.score, seeders: c => c.cached ? 1e6 + c.seeders : c.seeders, size: c => c.size, age: c => -(Date.parse(c.publishDate) || 0), indexer: c => (c.indexer || '~').toLowerCase()};
+  const cols = [['indexer', 'Indexador', 'hide-sm'], ['size', 'Tamanho', 'num hide-sm'], ['seeders', 'Seeds', 'num'], ['age', 'Idade', 'num hide-sm'], ['score', 'Pontos', 'num']];
+  const hasPT = c => (c.langs.audio || []).concat(c.langs.subs || []).some(x => x === 'pt' || x.startsWith('pt-'));
+  $('#ir', d).innerHTML = `<div class="ibar">
+      <div class="isearch">${I.search}<input id="iq" placeholder="Filtrar por nome ou indexador"></div>
+      ${ress.length > 1 ? `<div class="seg" id="ires"><label><input type="radio" name="ires" value="" checked><span>Todas</span></label>${ress.map(r => `<label><input type="radio" name="ires" value="${r}"><span>${r}</span></label>`).join('')}</div>` : ''}
+      <label class="switch"><input type="checkbox" id="ipt"><span></span>Só com português</label>
+      <label class="switch" style="margin-left:auto"><input type="checkbox" id="rej"><span></span>Mostrar recusados <b class="cnt">${cands.length - ok.length}</b></label></div>
+    <div class="isum" id="isum"></div>
+    <div class="tw"><table class="itable"><thead><tr><th>Release</th>${movie ? '' : '<th>Eps</th>'}${cols.map(([k, l, c]) => `<th class="${c} sortable" data-k="${k}">${l}<i></i></th>`).join('')}<th></th></tr></thead><tbody id="rows"></tbody></table></div>`;
+  const draw = () => {
+    const q = st.q.toLowerCase();
+    const shown = (st.rej ? cands : ok).filter(c => (!q || (c.title + ' ' + (c.indexer || '')).toLowerCase().includes(q)) && (!st.res || c.parsed.resolution === st.res) && (!st.pt || hasPT(c)))
+      .sort((x, y) => (!!x.rejected - !!y.rejected) || ((key[st.sort](x) > key[st.sort](y) ? 1 : key[st.sort](x) < key[st.sort](y) ? -1 : 0) * st.dir));
+    $('#isum', d).textContent = `${shown.length} de ${cands.length} releases · ${ok.length} aceitos pelo perfil · ${cands.filter(c => c.cached).length} no cache da TorBox`;
+    $$('th.sortable', d).forEach(th => { th.classList.toggle('on', th.dataset.k === st.sort); $('i', th).textContent = th.dataset.k === st.sort ? (st.dir < 0 ? '↓' : '↑') : ''; });
+    $('#rows', d).innerHTML = shown.map(c => {
+      const i = cands.indexOf(c), pr = c.parsed, n = (c.episodes || []).length;
+      const canProbe = c.cached && c.langs.audioFrom !== 'ffprobe';
+      const tags = [c === best ? '<span class="tag accent">melhor</span>' : '', c.cached ? '<span class="tag ok">em cache</span>' : '', langTags(c.langs),
+        ...[pr.resolution, pr.codec && pr.codec.toUpperCase(), pr.source && {remux: 'Remux', bluray: 'Blu-ray', web: 'WEB', hdtv: 'HDTV', cam: 'CAM'}[pr.source], ...(pr.hdr || [])].filter(Boolean).map(t => `<span class="tag">${esc(t)}</span>`),
+        ...(c.reasons || []).filter(r => !/PT|cache/.test(r)).map(r => `<span class="tag soft">${esc(r)}</span>`)].join('');
+      return `<tr class="${c.rejected ? 'rej' : c === best ? 'best' : ''}">
+        <td><div class="rtitle">${c.infoUrl ? `<a href="${esc(c.infoUrl)}" target="_blank" rel="noreferrer">${esc(c.title)}</a>` : esc(c.title)}</div>
+          <div class="tags" style="margin-top:6px">${tags}</div>${c.rejected ? `<div class="why">${I.x} ${esc(c.rejected)}</div>` : ''}</td>
+        ${movie ? '' : `<td class="mono" style="white-space:nowrap">${n ? keysLabel(c.episodes) : '—'}</td>`}
+        <td class="hide-sm grp">${esc(c.indexer || '—')}</td>
+        <td class="num hide-sm">${bytes(c.size)}${n > 1 && c.size ? `<small>${(c.size / n / 2 ** 30).toFixed(2)} GiB/ep</small>` : ''}</td>
+        <td class="num">${c.cached ? '<span style="color:var(--ok)">cache</span>' : `<span style="color:${c.seeders > 0 ? 'var(--ok)' : 'var(--bad)'}">${c.seeders}</span>`}</td>
+        <td class="num hide-sm">${c.publishDate && !c.publishDate.startsWith('0001') ? when(Date.parse(c.publishDate) / 1000).replace('há ', '') : ''}</td>
+        <td class="num"><span class="score">${c.score}</span></td>
+        <td class="act">${canProbe ? `<button class="btn sm ghost" data-p="${i}" title="Abre na TorBox e lê as faixas com o ffprobe">${I.ear} Conferir</button>` : ''}
+          ${n || movie ? `<button class="btn sm ${c === best ? 'primary' : 'ghost'}" data-i="${i}">${I.down} Baixar</button>` : ''}</td></tr>`;
+    }).join('') || `<tr><td colspan="8" class="muted" style="padding:36px 12px;text-align:center">${cands.length ? 'Nenhum release com esses filtros.' + (st.rej ? '' : ' Ligue "Mostrar recusados" para ver o que o perfil recusou.') : 'Nem o Prowlarr nem as hashlists do DMM têm este título. Confira os indexadores ou adicione o título em português em Editar.'}</td></tr>`;
+    $$('[data-i]', d).forEach(b => b.onclick = () => run(b, async () => {
+      const c = cands[+b.dataset.i];
+      const body = {title: c.title, indexer: c.indexer, infoHash: c.infoHash, magnetUrl: c.magnetUrl, downloadUrl: c.downloadUrl, episodes: c.episodes};
+      try { await api(`/items/${s.id}/grab`, {method: 'POST', body}); }
+      catch (e) {
+        // O ffprobe leu o release na TorBox antes de baixar e o idioma não bate com o perfil.
+        if (!e.data?.langCheck || !confirm(e.message + '\n\nBaixar mesmo assim?')) throw e;
+        await api(`/items/${s.id}/grab`, {method: 'POST', body: {...body, force: true}});
+      }
+      toast('Enviado para o ' + CLIENT); counts();
+      b.replaceWith(Object.assign(document.createElement('span'), {className: 'tag ok', textContent: 'na fila'}));
+    }));
+    $$('[data-p]', d).forEach(b => b.onclick = () => run(b, async () => {
+      const c = cands[+b.dataset.p];
+      const p = await api('/probe', {method: 'POST', body: {title: c.title, indexer: c.indexer, infoHash: c.infoHash, magnetUrl: c.magnetUrl, downloadUrl: c.downloadUrl}});
+      c.langs = {...c.langs, audio: p.langs.audio, audioFrom: 'ffprobe', subs: p.langs.subs, subsFrom: 'ffprobe'};
+      toast(`Áudio: ${p.langs.audio.map(ln).join(', ') || '—'} · Legendas: ${p.langs.subs.map(ln).join(', ') || '—'}`);
+      draw();
+    }));
+  };
+  $('#rej', d).onchange = e => { st.rej = e.target.checked; draw(); };
+  $('#ipt', d).onchange = e => { st.pt = e.target.checked; draw(); };
+  $('#iq', d).oninput = e => { st.q = e.target.value; draw(); };
+  if ($('#ires', d)) $('#ires', d).onchange = e => { st.res = e.target.value; draw(); };
+  $$('th.sortable', d).forEach(th => th.onclick = () => { st.dir = st.sort === th.dataset.k ? -st.dir : th.dataset.k === 'indexer' ? 1 : -1; st.sort = th.dataset.k; draw(); });
+  draw();
+  $('#iq', d).focus();
+}
+
+/* ---------- faltando */
+async function wanted() {
+  app.innerHTML = `<div class="toolbar"><button class="tb" id="searchall">${I.search}<span>Buscar todos</span></button></div>
+    <div class="content"><div class="page-title"><h1>Faltando</h1><span class="muted">O que já saiu e não está no disco nem baixando, entre os monitorados.</span></div><div id="w"><div class="sk" style="height:200px"></div></div></div>`;
+  $('#searchall').onclick = e => run(e.currentTarget, async () => { await api('/search', {method: 'POST'}); toast('Busca iniciada em segundo plano'); });
+  const all = (await api('/items')).filter(s => s.monitored && missingOf(s) > 0);
+  const now = Date.now() / 1000;
+  const rows = (await Promise.all(all.map(async s => (await api('/items/' + s.id)).episodes
+    .filter(e => e.status === 'missing' && e.airAt <= now).map(e => ({s, e}))))).flat();
+  rows.sort((a, b) => b.e.airAt - a.e.airAt || a.s.title.localeCompare(b.s.title) || a.e.season - b.e.season || a.e.number - b.e.number);
+  $('#w').innerHTML = rows.length ? `<div class="tw"><table><thead><tr><th></th><th>Título</th><th>Episódio</th><th class="hide-sm">Exibição</th><th></th></tr></thead><tbody>
+    ${rows.map(({s, e}, i) => `<tr><td style="width:1%"><img class="cover-sm" loading="lazy" src="${esc(s.poster)}" alt=""></td><td><a class="tlink" href="#/item/${s.id}">${esc(s.title)}</a></td>
+      <td class="mono">${s.kind === 'movie' ? 'Filme' : sxe({s: e.season, e: e.number})}</td><td class="hide-sm mono">${e.airAt ? date(e.airAt) : '—'}</td>
+      <td class="act"><button class="ib go" data-w="${i}" title="Busca interativa">${I.user}</button></td></tr>`).join('')}</tbody></table></div>`
+    : '<div class="empty"><h2>Nada faltando</h2><p>Tudo o que já saiu está no disco ou baixando.</p></div>';
+  $$('[data-w]').forEach(b => b.onclick = () => { const {s, e} = rows[+b.dataset.w]; interactive(s, s.kind === 'movie' ? 0 : e.season, s.kind === 'movie' ? 0 : e.number); });
+}
+
+/* ---------- atividade */
+async function queue() {
+  app.innerHTML = `<div class="toolbar"><button class="tb" id="rf">${I.sync}<span>Atualizar</span></button><button class="tb" id="mag">${I.magnet}<span>Colar magnet</span></button></div>
+    <div class="content"><div class="page-title"><h1>Atividade</h1><span class="muted">Do ${CLIENT} para a biblioteca. Atualiza sozinho.</span></div><div id="jobs"><div class="sk" style="height:200px"></div></div></div>`;
+  $('#mag').onclick = () => magnetDialog();
+  const render = async () => {
+    const [grabs, all] = await Promise.all([api('/queue'), api('/items')]);
+    if (!$('#jobs')) return;
+    const by = Object.fromEntries(all.map(s => [s.id, s]));
+    const active = grabs.filter(g => !['done', 'failed'].includes(g.state)), past = grabs.filter(g => ['done', 'failed'].includes(g.state));
+    const row = g => { const s = by[g.itemId] || {}, p = Math.round(g.progress * 100), [lbl, cls] = JOB[g.state] || [g.state, ''];
+      const bcls = g.state === 'failed' ? 'fail' : g.state === 'done' ? 'full' : 'run', fin = g.state === 'done' || g.state === 'failed';
+      return `<tr><td style="width:1%"><img class="cover-sm" src="${esc(s.poster || '')}" alt=""></td>
+        <td><a class="tlink" href="#/item/${g.itemId}">${esc(s.title || 'Item removido')}</a><div class="file" style="margin-top:2px">${esc(g.title)}</div>
+          ${g.error ? `<div class="why">${esc(g.error)}</div>` : ''}${g.note ? `<div class="why" style="color:var(--warn)">${esc(g.note)}</div>` : ''}</td>
+        <td class="mono" style="white-space:nowrap">${keysLabel(g.episodes, s.kind === 'movie')}</td><td class="hide-sm">${esc(g.indexer || '—')}</td>
+        <td><span class="tag ${cls}">${esc(lbl)}</span></td>
+        <td style="width:160px"><div style="display:flex;align-items:center;gap:8px"><div class="bar" style="flex:1"><i class="${bcls}" style="width:${g.state === 'done' ? 100 : Math.max(p, 3)}%"></i></div>
+          <span class="mono">${fin ? '' : p + '%'}</span></div></td>
+        <td class="num hide-sm">${when(Date.parse(g.updated) / 1000)}</td>
+        <td class="act">${g.state === 'failed' ? `<button class="ib go" data-retry="${g.id}" title="Tentar de novo">${I.sync}</button>` : ''}<button class="ib" data-rm="${g.id}" title="${fin ? 'Apagar do histórico' : 'Cancelar e devolver para faltando'}">${I.x}</button></td></tr>`; };
+    const table = rows => `<div class="tw"><table><thead><tr><th></th><th style="min-width:260px">Título / release</th><th>Episódios</th><th class="hide-sm">Origem</th><th>Status</th><th>Progresso</th><th class="num hide-sm">Atualizado</th><th></th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div>`;
+    $('#jobs').innerHTML = (active.length ? table(active) : '<div class="tw"><div class="empty" style="padding:40px">Nada baixando agora.</div></div>')
+      + (past.length ? `<div class="label" style="margin:34px 0 10px">Histórico</div>${table(past)}` : '');
+    $$('[data-rm]').forEach(b => b.onclick = () => run(b, async () => { await api('/queue/' + b.dataset.rm, {method: 'DELETE'}); await render(); counts(); }));
+    $$('[data-retry]').forEach(b => b.onclick = () => run(b, async () => { await api(`/queue/${b.dataset.retry}/retry`, {method: 'POST'}); await render(); }));
+  };
+  $('#rf').onclick = e => run(e.currentTarget, render);
+  await render();
+  timer = setInterval(() => document.hidden || render().catch(() => {}), 4000);
+}
+
+counts().then(route);
+</script>
+</body>
+</html>

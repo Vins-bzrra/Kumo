@@ -1,0 +1,8 @@
+/bin/
+*.db
+*.db-*
+.env
+/out/
+.claude/
+deploy/
+kumo.env
